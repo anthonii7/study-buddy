@@ -273,11 +273,11 @@ pip install -r requirements-dev.txt
 pytest tests/ -v
 ```
 
-23 tests in three files:
+24 tests in three files:
 
 - `test_auth.py` - register, login, duplicate usernames, wrong password, protected routes, validation
 - `test_crud.py` - create, read, update, delete, file upload, sample notes, and that users can't see each other's notes
-- `test_rag.py` - chunking, confidence levels, asking with sources and history, the off-topic fallback, topic filtering, Ollama being down, and the health check
+- `test_rag.py` - chunking, confidence levels, asking with sources and history, the off-topic fallback, cleaning up the answer, topic filtering, Ollama being down, and the health check
 
 GitHub Actions runs the tests, ruff, and both Docker builds on every push.
 
@@ -295,6 +295,7 @@ GitHub Actions runs the tests, ruff, and both Docker builds on every push.
 - **Ruff flagged `Depends()` in function defaults (B008).** That is how FastAPI is meant to be used, so I added FastAPI's functions to the allowed list in `ruff.toml` instead of changing the code.
 - **The sample notes path broke depending on where I ran pytest from.** The default path was relative to the current folder, so I changed it to be relative to `config.py`.
 - **The embedding model downloads the first time ChromaDB is used.** In Docker this happened on every rebuild and made the first question slow, so the model cache is kept in a volume (`chroma_cache`), the same fix as in my Module 8 project.
+- **The model copied the note labels into its answers.** The context labeled each chunk like `[Note: Databases Sql]`, and llama3.2:1b started its answers with lines like that, sometimes with the wrong note name. Since the app already shows the sources under each answer, I told the model not to write note names, changed the labels to `Excerpt 1 (title):`, and added `clean_answer()` to remove any label lines that still get copied.
 - **Ollama's default port was already used by the Ollama app on my Mac.** The container is mapped to port 11435 on the host. Inside Compose the backend still uses 11434.
 
 ## Future Improvements
