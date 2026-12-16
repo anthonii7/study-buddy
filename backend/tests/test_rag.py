@@ -97,3 +97,8 @@ def test_health_returns_200(client):
     assert data["database"] is True
     assert data["chromadb"] is True
     assert data["ollama"] == "unavailable"
+
+
+def test_clean_answer_removes_copied_labels():
+    raw = "[Note: Docker Rag]\nA container is a running image.\nExcerpt 2 (SQL notes):"
+    assert rag_pipeline.clean_answer(raw) == "A container is a running image."
