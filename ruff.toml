@@ -1,0 +1,6 @@
+line-length = 120
+src = ["backend", "frontend"]
+
+[lint.flake8-bugbear]
+# FastAPI's Depends(), File(), and Form() are meant to be used as parameter defaults
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Form", "fastapi.Query"]

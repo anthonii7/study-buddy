@@ -1,0 +1,44 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/study_buddy.db
+      CHROMA_PATH: /app/chroma_data
+      SAMPLE_DOCS_DIRECTORY: /app/sample_notes
+      OLLAMA_URL: http://ollama:11434
+    volumes:
+      - app_data:/app/data
+      - chroma_data:/app/chroma_data
+      - chroma_cache:/root/.cache/chroma
+      - ./sample_notes:/app/sample_notes:ro
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama
+    ports:
+      - "11435:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  app_data:
+  chroma_data:
+  chroma_cache:
+  ollama_models:
