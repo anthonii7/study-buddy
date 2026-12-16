@@ -1,0 +1,22 @@
+Web Essentials: HTML, CSS, and JavaScript
+
+HTML structure
+HTML describes the content and structure of a web page using tags. Headings go from h1 to h6, paragraphs use p, links use a with an href, and images use img with a src and alt text. Semantic tags like header, nav, main, section, and footer describe what each part of the page is, which helps screen readers and search engines. Forms use input, select, textarea, and button elements, and each input should have a label.
+
+CSS styling
+CSS controls how the HTML looks. A selector picks which elements to style, such as a tag name, a class with a dot, or an id with a hash. The box model says every element is a box made of content, padding, border, and margin. Setting box-sizing to border-box makes widths easier to reason about because padding and border are included in the width.
+
+Flexbox
+Flexbox arranges items in a row or a column. You set display flex on the container, then use justify-content to space items along the main direction and align-items to line them up in the other direction. The gap property adds space between items. Flexbox is the easiest way to put things side by side, like a navigation bar or a row of cards, and flex-wrap lets items move to a new line on small screens.
+
+Responsive design
+A responsive page works on phones and desktops. The viewport meta tag tells mobile browsers to use the real screen width. Media queries apply different CSS when the screen is narrower or wider than a breakpoint, for example stacking cards in one column on a phone.
+
+JavaScript and the DOM
+JavaScript makes pages interactive. The DOM is the browser's tree of all the elements on the page. document.querySelector finds an element, textContent changes its text, and classList adds or removes classes. addEventListener runs a function when something happens, like a click or a key press. Creating elements with createElement and appending them is how lists and cards are built from data.
+
+Fetching data
+The fetch function sends an HTTP request from the browser. Using async and await makes the code read top to bottom instead of chaining then calls. You should check response.ok before reading the JSON, because fetch only throws on network errors, not on 404 or 500 responses. Showing a loading message while waiting and an error message when something fails makes the page feel more reliable.
+
+Debugging in the browser
+The developer tools console shows errors and console.log output. The network tab shows every request the page made, its status code, and the response body, which is the fastest way to see why an API call did not work.
