@@ -6,6 +6,8 @@ Answering one question:
     retrieve()  ->  confidence_level()  ->  filter_by_threshold()  ->  build_messages()  ->  generate()
 """
 
+import re
+
 import chromadb
 import requests
 
@@ -23,7 +25,7 @@ SYSTEM_PROMPT = (
     "Rules:\n"
     "1. Answer ONLY using the context provided. Never make up information.\n"
     "2. If the context does not answer the question, say \"I don't know\" and nothing else.\n"
-    "3. Mention which note your answer comes from, like (from: Streamlit notes).\n"
+    "3. Do not write note titles or labels in your answer. The app shows the sources separately.\n"
     "4. Keep the answer clear and under 150 words."
 )
 
@@ -148,11 +150,18 @@ def filter_by_threshold(chunks, max_distance=None):
 # ---------- Generation ----------
 def build_messages(question, chunks):
     """System rules, then each chunk labeled with its note title, then the question."""
-    context = "\n\n".join(f"[Note: {c['title']}]\n{c['text']}" for c in chunks)
+    context = "\n\n".join(f"Excerpt {i} ({c['title']}):\n{c['text']}" for i, c in enumerate(chunks, start=1))
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": f"CONTEXT:\n{context}\n\nQUESTION: {question}"},
     ]
+
+
+def clean_answer(text):
+    """Removes label lines the model sometimes copies from the context, like "[Note: Docker Rag]"."""
+    lines = [line for line in text.strip().splitlines()
+             if not re.match(r"^\s*(\[Note:.*\]|Excerpt \d+.*:)\s*$", line)]
+    return "\n".join(lines).strip()
 
 
 def generate(question, chunks):
@@ -175,7 +184,7 @@ def generate(question, chunks):
                           f"Run: docker compose exec ollama ollama pull {settings.MODEL_NAME}")
     if not response.ok:
         raise OllamaError(f"The AI model returned an error ({response.status_code}).")
-    return response.json()["message"]["content"].strip()
+    return clean_answer(response.json()["message"]["content"])
 
 
 def answer_question(user_id, question, topic=None, document_ids=None, n_results=None, max_distance=None):
