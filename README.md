@@ -298,6 +298,11 @@ GitHub Actions runs the tests, ruff, and both Docker builds on every push.
 - **The model copied the note labels into its answers.** The context labeled each chunk like `[Note: Databases Sql]`, and llama3.2:1b started its answers with lines like that, sometimes with the wrong note name. Since the app already shows the sources under each answer, I told the model not to write note names, changed the labels to `Excerpt 1 (title):`, and added `clean_answer()` to remove any label lines that still get copied.
 - **Ollama's default port was already used by the Ollama app on my Mac.** The container is mapped to port 11435 on the host. Inside Compose the backend still uses 11434.
 
+## Known Limitations
+
+- **The small model sometimes adds things that aren't in the notes.** When I asked "How do I protect an endpoint with JWT in FastAPI?", retrieval found the right section of the FastAPI note, but llama3.2:1b answered with a `@jwt_required()` decorator, which is from a different library and is not in the notes. The sources shown under the answer are still correct, so you can check the note. A bigger model (set `MODEL_NAME=llama3.2:3b` in `.env`) follows the context better but is slower.
+- The threshold of 0.8 was picked by testing the sample notes. Notes written very differently may need a different value.
+
 ## Future Improvements
 
 - PDF upload
